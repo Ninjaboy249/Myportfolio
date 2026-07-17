@@ -1,0 +1,18 @@
+# dependencies
+/node_modules
+
+# Next.js build output
+/.next
+/out
+
+# local source-asset duplicates (runtime copies live under public/)
+/scroll-animation
+/SkillsPhotos
+
+# local environment files
+.env*
+
+# logs and editor files
+*.log
+.DS_Store
+Thumbs.db
