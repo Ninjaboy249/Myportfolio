@@ -5,14 +5,15 @@ import { motion, useInView } from 'framer-motion';
 import Lenis from '@studio-freight/lenis';
 import SocialFlipButton from '@/components/social-flip-button';
 import { CylinderCarousel } from '@/components/cylinder-carousel';
+import { DiagonalCarousel } from '@/components/diagonal-carousel';
 import {
   ArrowRight,
   Github,
   Linkedin,
   Mail,
   MoveRight,
-  Stars,
   Trophy,
+  Download,
 } from 'lucide-react';
 
 const floatingLabels = ['Software Engineer', 'AI Engineer', 'Full Stack Developer', 'Cloud Engineer', 'Product Builder'];
@@ -31,32 +32,31 @@ const skillImages = [
 ];
 
 const certifications = [
-  'AWS AI Practitioner',
-  'Microsoft PL-400',
-  'Microsoft Endpoint Administrator',
-  'Azure Fundamentals',
-  'GitHub Copilot',
-  'IBM Certifications',
+  { src: '/certifications/aws-certified-ai-practitioner.png', title: 'AWS Certified AI Practitioner' },
+  { src: '/certifications/Azure_AI_Apps_And_Developer_Associate.png', title: 'Azure AI Apps & Developer Associate' },
+  { src: '/certifications/Azure_AI_Engineer_Associate.png', title: 'Azure AI Engineer Associate' },
+  { src: '/certifications/Endpoint_Administrator_Associate.png', title: 'Endpoint Administrator Associate' },
+  { src: '/certifications/Gemini_Enterprise_Development.png', title: 'Gemini Enterprise Development' },
+  { src: '/certifications/GitHub_Copilot.png', title: 'GitHub Copilot' },
+  { src: '/certifications/SQL_AI_Developer_Associate.png', title: 'SQL AI Developer Associate' },
 ];
 
 const projects = [
   {
-    title: 'Neural Ops',
-    description: 'An AI operations platform that reduced manual triage and accelerated incident workflows.',
-    stack: ['Next.js', 'FastAPI', 'Azure'],
-    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+    title: 'Enterprise Digital COO',
+    description: 'An AI operations partner that turns enterprise data into real-time insights, smarter decisions, proactive risk alerts, and coordinated action across teams.',
+    stack: ['Next.js', 'AI', 'Enterprise Automation'],
+    image: '/projects/enterprise-digital-coo.png',
+    github: 'https://github.com/Ninjaboy249/Enterprise-Digital-COO',
+    demo: 'https://enterprise-digital-coo.vercel.app/',
   },
   {
-    title: 'Pulse Grid',
-    description: 'A real-time analytics portal for complex automation and cloud-native systems.',
-    stack: ['React', 'TypeScript', 'AWS'],
-    image: 'https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80',
-  },
-  {
-    title: 'Signal Forge',
-    description: 'An intelligent workflow suite blending automation, copilots, and insight delivery.',
-    stack: ['Node.js', 'Python', 'Docker'],
-    image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80',
+    title: 'AI DJ Studio',
+    description: 'An intelligent DJ deck experience for exploring tracks, shaping mixes, and creating energetic transitions through an AI-assisted studio workflow.',
+    stack: ['React', 'Next.js', 'LangChain'],
+    image: '/projects/ai-dj-studio.png',
+    github: 'https://github.com/Ninjaboy249/AI-DJ-STUDIO-APP',
+    demo: 'https://ai-dj-studio-app.vercel.app/',
   },
 ];
 
@@ -154,6 +154,7 @@ function ScrollSequenceBackground() {
 export default function Home() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [typedIndex, setTypedIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
@@ -207,13 +208,35 @@ export default function Home() {
     transform: `translate(${mousePosition.x - 220}px, ${mousePosition.y - 220}px)`,
   }), [mousePosition]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setIsSubmitted(false);
+    setSubmitError('');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          email: formData.get('email'),
+          subject: formData.get('subject'),
+          message: formData.get('message'),
+        }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to send your message.');
+      form.reset();
       setIsSubmitted(true);
-    }, 1200);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to send your message.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -316,20 +339,18 @@ export default function Home() {
 
       <section id="certifications" className="relative z-10 px-6 py-24 sm:px-10 lg:px-20">
         <FadeIn className="mx-auto max-w-6xl rounded-[2rem] border border-white/10 bg-black/15 p-8 backdrop-blur-sm sm:p-12">
-          <div className="mb-10">
-            <p className="text-sm uppercase tracking-[0.4em] text-cyan-200/70">Certifications</p>
-            <h2 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">Diagonal stream of credentials</h2>
-          </div>
-          <div className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-black/20 p-6">
-            <div className="flex w-max gap-6 [animation:scroll-diagonal_20s_linear_infinite]" style={{ transform: 'translateX(-10%)' }}>
-              {[...certifications, ...certifications].map((item, index) => (
-                <motion.button key={`${item}-${index}`} whileHover={{ scale: 1.04, y: -8, rotate: -2 }} className="group h-40 w-64 rounded-[1.5rem] border border-cyan-400/20 bg-gradient-to-br from-white/20 to-cyan-500/10 p-6 text-left text-slate-100 shadow-[0_0_40px_rgba(114,245,255,0.12)] backdrop-blur-xl" style={{ transform: index % 2 === 0 ? 'rotate(-3deg)' : 'rotate(3deg)' }}>
-                  <div className="mb-4 text-cyan-300"><Stars className="h-6 w-6" /></div>
-                  <h3 className="text-xl font-semibold">{item}</h3>
-                  <p className="mt-3 text-sm text-slate-400">Verified credential · clickable</p>
-                </motion.button>
-              ))}
+          <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm uppercase tracking-[0.4em] text-cyan-200/70">Certifications</p>
+              <h2 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">Credentials &amp; certifications</h2>
             </div>
+            <a href="/Shivam_Resume.pdf" download="Shivam_Roy_Resume.pdf" className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-5 py-3 text-sm font-medium text-cyan-100 transition hover:scale-105 hover:bg-cyan-400/15">
+              <Download className="h-4 w-4" /> Download resume
+            </a>
+          </div>
+          <div className="relative h-[34rem] overflow-hidden rounded-[1.8rem] border border-white/10 bg-black/25 shadow-[0_0_60px_rgba(114,245,255,0.08)] sm:h-[38rem]">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(114,245,255,0.12),transparent_58%)]" />
+            <DiagonalCarousel items={certifications} defaultActiveIndex={0} loop slideSize={320} rotationStep={12} verticalStep={82} inactiveScale={0.72} imageClassName="border border-white/15 bg-white shadow-[0_18px_70px_rgba(0,0,0,0.5)]" labelClassName="rounded-full border border-cyan-300/20 bg-black/70 px-4 py-2 font-medium text-cyan-50 backdrop-blur-md" />
           </div>
         </FadeIn>
       </section>
@@ -338,9 +359,8 @@ export default function Home() {
         <FadeIn className="mx-auto max-w-6xl">
           <div className="mb-10">
             <p className="text-sm uppercase tracking-[0.4em] text-cyan-200/70">Projects</p>
-            <h2 className="mt-2 text-3xl font-semibold text-white sm:text-4xl">Premium product showcases</h2>
           </div>
-          <div className="grid gap-8 lg:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-2">
             {projects.map((project) => (
               <motion.article key={project.title} whileHover={{ y: -10, scale: 1.02, rotateX: -6, rotateY: 6 }} transition={{ type: 'spring', stiffness: 180, damping: 18 }} className="group relative overflow-hidden rounded-[2rem] border border-white/15 bg-black/20 p-4 backdrop-blur-sm">
                 <div className="absolute inset-0 rounded-[2rem] border border-cyan-300/20 opacity-0 transition group-hover:opacity-100" />
@@ -352,8 +372,8 @@ export default function Home() {
                     {project.stack.map((item) => <span key={item} className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-1 text-xs text-cyan-100">{item}</span>)}
                   </div>
                   <div className="flex gap-3 pt-3">
-                    <a href="#" className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100 transition hover:scale-105">GitHub <ArrowRight className="h-4 w-4" /></a>
-                    <a href="#" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-slate-100 transition hover:scale-105">Live Demo</a>
+                    <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100 transition hover:scale-105">GitHub <ArrowRight className="h-4 w-4" /></a>
+                    <a href={project.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm text-slate-100 transition hover:scale-105">Live Demo</a>
                   </div>
                 </div>
               </motion.article>
@@ -409,26 +429,27 @@ export default function Home() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="rounded-[1rem] border border-white/10 bg-white/8 p-3 text-sm text-slate-300">
                 <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-slate-500">Name</span>
-                <input required className="w-full bg-transparent outline-none" placeholder="Your name" />
+                <input name="name" required className="w-full bg-transparent outline-none" placeholder="Your name" />
               </label>
               <label className="rounded-[1rem] border border-white/10 bg-white/8 p-3 text-sm text-slate-300">
                 <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-slate-500">Email</span>
-                <input type="email" required className="w-full bg-transparent outline-none" placeholder="you@example.com" />
+                <input name="email" type="email" required className="w-full bg-transparent outline-none" placeholder="you@example.com" />
               </label>
             </div>
             <label className="block rounded-[1rem] border border-white/10 bg-white/8 p-3 text-sm text-slate-300">
               <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-slate-500">Subject</span>
-              <input required className="w-full bg-transparent outline-none" placeholder="Project discussion" />
+              <input name="subject" required className="w-full bg-transparent outline-none" placeholder="Project discussion" />
             </label>
             <label className="block rounded-[1rem] border border-white/10 bg-white/8 p-3 text-sm text-slate-300">
               <span className="mb-2 block text-xs uppercase tracking-[0.25em] text-slate-500">Message</span>
-              <textarea required rows={5} className="w-full resize-none bg-transparent outline-none" placeholder="Tell me about the idea..." />
+              <textarea name="message" required rows={5} className="w-full resize-none bg-transparent outline-none" placeholder="Tell me about the idea..." />
             </label>
             <div className="flex items-center gap-4">
               <button type="submit" className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-6 py-3 text-sm font-semibold text-cyan-100 transition hover:scale-105 hover:shadow-cyber" disabled={isSubmitting}>
                 {isSubmitting ? 'Sending...' : 'Send Message'}
               </button>
               {isSubmitted && <span className="text-sm text-emerald-300">Message queued successfully.</span>}
+              {submitError && <span role="alert" className="text-sm text-rose-300">{submitError}</span>}
             </div>
           </form>
         </FadeIn>
