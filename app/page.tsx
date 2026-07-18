@@ -363,7 +363,7 @@ export default function Home() {
           <div className="grid gap-8 md:grid-cols-2">
             {projects.map((project) => (
               <motion.article key={project.title} whileHover={{ y: -10, scale: 1.02, rotateX: -6, rotateY: 6 }} transition={{ type: 'spring', stiffness: 180, damping: 18 }} className="group relative overflow-hidden rounded-[2rem] border border-white/15 bg-black/20 p-4 backdrop-blur-sm">
-                <div className="absolute inset-0 rounded-[2rem] border border-cyan-300/20 opacity-0 transition group-hover:opacity-100" />
+                <div className="pointer-events-none absolute inset-0 rounded-[2rem] border border-cyan-300/20 opacity-0 transition group-hover:opacity-100" />
                 <img src={project.image} alt={project.title} className="h-48 w-full rounded-[1.4rem] object-cover" />
                 <div className="mt-5 space-y-4 p-2">
                   <h3 className="text-2xl font-semibold text-white">{project.title}</h3>
